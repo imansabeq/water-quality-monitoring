@@ -1,6 +1,6 @@
 # 💧 Water Quality Monitoring: End-to-End IoT & Cloud Telemetry Pipeline
 
-**Embedded Sensing (Arduino UNO) · Dual-Platform Simulation (Proteus & Cisco Packet Tracer) · Containerized Cloud Telemetry (Docker Compose, Mosquitto MQTT, InfluxDB, Grafana) · CI/CD (GitHub Actions) · Edge Tunnel (Cloudflare)**
+**Embedded Sensing (Arduino UNO) · Dual-Platform Simulation (Proteus & Cisco Packet Tracer) · Containerized Cloud Telemetry (Docker Compose, Mosquitto MQTT, InfluxDB, Grafana) · CI (GitHub Actions) · Cloudflare Quick Tunnel**
 
 ![Hardware](https://img.shields.io/badge/Hardware-Arduino%20UNO%20%2B%20ESP8266-00979D?style=flat&logo=arduino&logoColor=white)
 ![Simulation](https://img.shields.io/badge/Simulation-Proteus%208.17%2B%20%7C%20Packet%20Tracer-00599C?style=flat)
@@ -8,9 +8,9 @@
 ![Telemetry](https://img.shields.io/badge/Telemetry-MQTT%20%7C%20InfluxDB%20v2%20%7C%20Grafana%2011.4-F46800?style=flat&logo=grafana&logoColor=white)
 ![Cloud](https://img.shields.io/badge/Cloud%20Edge-Cloudflare%20Tunnel-F38020?style=flat&logo=cloudflare&logoColor=white)
 
-A comprehensive university IoT project that originated as an embedded systems assignment and was refactored and evolved into a production-grade, containerized **Cloud & DevOps Telemetry Pipeline**. 
+A comprehensive university IoT project that originated as an embedded systems assignment and was refactored and evolved into a containerized **Cloud & DevOps Telemetry Pipeline**. 
 
-The system continuously samples water quality parameters (**pH, turbidity, TDS, and chlorine**), evaluates localized safety limits on embedded firmware, bridges data across virtualized serial buses to an asynchronous **MQTT broker**, persists time-series telemetry into **InfluxDB v2**, visualizes live metrics on **Grafana 11.4** dashboards (provisioned entirely as code), and securely exposes the monitoring interface to the public web via a zero-trust **Cloudflare Tunnel**.
+The system continuously samples water quality parameters (**pH, turbidity, TDS, and chlorine**), evaluates localized safety limits on embedded firmware, bridges data across virtualized serial buses to an asynchronous **MQTT broker**, persists time-series telemetry into **InfluxDB v2**, visualizes live metrics on **Grafana 11.4** dashboards (provisioned entirely as code), and exposes the monitoring interface through a **Cloudflare quick tunnel** for demo access.
 
 ---
 
@@ -24,7 +24,7 @@ The system continuously samples water quality parameters (**pH, turbidity, TDS, 
 - [Network Simulation (Cisco Packet Tracer)](#-network-simulation-cisco-packet-tracer)
 - [Proteus Simulation & Required Libraries](#-proteus-simulation--required-libraries)
 - [Containerized Cloud Stack (Docker Compose)](#-containerized-cloud-stack-docker-compose)
-- [CI/CD Automation (GitHub Actions)](#-cicd-automation-github-actions)
+- [CI Automation (GitHub Actions)](#-ci-automation-github-actions)
 - [How to Run the Entire System](#-how-to-run-the-entire-system)
 - [Deep-Dive Engineering Challenges & Solutions](#-deep-dive-engineering-challenges--solutions)
 - [Repository Structure](#-repository-structure)
@@ -45,7 +45,7 @@ Egypt's **Vision 2030** puts weight on sustainable water management and smart in
 3. **The Engineering Pivot:** Rather than settling for disconnected academic models, the system was refactored end-to-end:
    - Root causes of Proteus module floating pins (`FLT`) were solved by installing vendor model libraries.
    - Firmware was overhauled with a 50-sample moving-average filter and complete violation aggregation.
-   - A full **DevOps telemetry pipeline** was constructed to bridge Proteus serial streams over a virtual null-modem cable into a containerized microservices stack (**Mosquitto**, **InfluxDB**, **Grafana**), automated with **GitHub Actions CI** and exposed globally via a zero-trust **Cloudflare Tunnel**.
+   - A full **DevOps telemetry pipeline** was constructed to bridge Proteus serial streams over a virtual null-modem cable into a containerized microservices stack (**Mosquitto**, **InfluxDB**, **Grafana**), automated with **GitHub Actions CI** and exposed globally through a **Cloudflare quick tunnel**.
 
 ---
 
@@ -228,13 +228,13 @@ The backend telemetry infrastructure is configured via Infrastructure as Code in
 
 ---
 
-## 🔄 CI/CD Automation (GitHub Actions)
+## 🔄 CI Automation (GitHub Actions)
 
 **Workflow File:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 
 Every `git push` or `pull_request` triggers automated checks on `ubuntu-latest`:
 1. **Arduino Firmware Compilation:** Uses `arduino-cli` to compile `water_monitor.ino` against the `arduino:avr` core.
-2. **Python Quality Gate:** Compiles and lint-checks all Python bridge scripts for syntax errors.
+2. **Python Syntax Check:** compiles all Python bridge scripts to catch syntax errors.
 3. **Docker Compose Validation:** Validates compose service schemas and builds the `mqtt-consumer` container image.
 
 ---
@@ -261,7 +261,7 @@ python serial_to_mqtt.py
 Open `proteus/iot_v2.pdsprj` and click **Play**.
 
 ### 4. Open the Dashboards
-- **Locally:** Open `http://127.0.0.1:3000` (User: `admin` | Pass: `admin123`).
+- **Locally:** Open `http://127.0.0.1:3000`.
 - **Publicly via Cloudflare Tunnel:**
   ```powershell
   docker run --rm cloudflare/cloudflared:latest tunnel --no-autoupdate --url http://host.docker.internal:3000
